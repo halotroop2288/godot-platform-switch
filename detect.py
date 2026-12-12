@@ -152,12 +152,16 @@ def configure(env):
             env.Append(CCFLAGS=["-fsanitize=leak"])
             env.Append(LINKFLAGS=["-fsanitize=leak"])
 
-    if env["use_lto"]:
-        env.Append(CCFLAGS=["-flto"])
-        if env.GetOption("num_jobs") > 1:
-            env.Append(LINKFLAGS=["-flto=" + str(env.GetOption("num_jobs"))])
+    if env["lto"] != "none":
+        if env["lto"] == "thin":
+            env.Append(CCFLAGS=["-flto=thin"])
+            env.Append(LINKFLAGS=["-flto=thin"])
         else:
-            env.Append(LINKFLAGS=["-flto"])
+            env.Append(CCFLAGS=["-flto"])
+            if env.GetOption("num_jobs") > 1:
+                env.Append(LINKFLAGS=["-flto=" + str(env.GetOption("num_jobs"))])
+            else:
+                env.Append(LINKFLAGS=["-flto"])
 
         env["RANLIB"] = tool_prefix + "gcc-ranlib"
         env["AR"] = tool_prefix + "gcc-ar"
